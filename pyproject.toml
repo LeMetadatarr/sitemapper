@@ -43,6 +43,8 @@ include = ["sitemapper*"]
 version = { attr = "sitemapper.version.__version__" }
 
 [tool.pytest.ini_options]
+# Live tests are off by default. Run them with: pytest -m live
+addopts = "-m 'not live'"
 testpaths = ["tests"]
 markers = [
     "live: marks tests that require network access (deselect with -m 'not live')",
