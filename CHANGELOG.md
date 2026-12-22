@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.1.4a1](https://github.com/LeMetadatarr/sitemapper/tree/0.1.4a1) (2026-12-22)
+
+[Full Changelog](https://github.com/LeMetadatarr/sitemapper/compare/0.1.3a1...0.1.4a1)
+
+**Merged pull requests:**
+
+- fix: install sitemapper from a clone, not from PyPI [\#12](https://github.com/LeMetadatarr/sitemapper/pull/12) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.1.3a1](https://github.com/LeMetadatarr/sitemapper/tree/0.1.3a1) (2026-12-22)
 
 [Full Changelog](https://github.com/LeMetadatarr/sitemapper/compare/0.1.2a1...0.1.3a1)
