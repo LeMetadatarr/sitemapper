@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.1.2a1](https://github.com/LeMetadatarr/sitemapper/tree/0.1.2a1) (2026-12-22)
+
+[Full Changelog](https://github.com/LeMetadatarr/sitemapper/compare/0.1.1a1...0.1.2a1)
+
+**Merged pull requests:**
+
+- fix\(ci\): pass only the secrets each reusable workflow declares [\#8](https://github.com/LeMetadatarr/sitemapper/pull/8) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.1.1a1](https://github.com/LeMetadatarr/sitemapper/tree/0.1.1a1) (2026-08-14)
 
 [Full Changelog](https://github.com/LeMetadatarr/sitemapper/compare/cd45111dfa439b7bae90a23e8caa28b352a7b29c...0.1.1a1)
