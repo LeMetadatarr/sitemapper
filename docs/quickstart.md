@@ -2,10 +2,16 @@
 
 ## Install
 
+Install from a clone. Do not install `sitemapper` from PyPI: that is another project.
+
 ```bash
-pip install sitemapper
-pip install sitemapper[stealth]   # recommended: adds curl_cffi for TLS impersonation
-pip install sitemapper[anon]      # adds anon_requests for IP rotation
+git clone https://github.com/LeMetadatarr/sitemapper
+cd sitemapper
+uv venv
+source .venv/bin/activate
+uv pip install --prerelease=allow .
+uv pip install --prerelease=allow ".[stealth]"   # recommended: adds curl_cffi TLS impersonation
+uv pip install --prerelease=allow ".[anon]"   # adds anon_requests for IP rotation
 ```
 
 ## Passive discovery (no crawl)
