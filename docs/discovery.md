@@ -32,7 +32,7 @@ see: quickstart.md
 
 ## What to check
 
-- `blocked` is `True` for a `robots.txt` with status 200 that holds the text of a block page (the comments of a `robots.txt` do not count), and when the session raises its `bot challenge served` error for it. A status 403 without such a page gives `blocked=False` and empty rules, and empty rules allow all.
+- `blocked` is `True` for a `robots.txt` with status 200 whose first 1500 characters hold the text of a block page, and when the session raises its `bot challenge served` error for it. A status 403 without such a page gives `blocked=False` and empty rules, and empty rules allow all. Comments are left out of the block page check when those 1500 characters are not a web page, and have a `User-agent` line or hold only comments and `Sitemap` lines.
 - A sitemap that failed stays in `sitemaps` with `error` set. The count "Sitemaps found" of `summary()` does not include it.
 
 ---
