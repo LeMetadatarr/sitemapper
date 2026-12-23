@@ -68,7 +68,7 @@ class LinkGraph:
 
     @property
     def external(self) -> Set[str]:
-        """Set of external URLs seen as link targets."""
+        """Set of external URLs: link targets and sitemap addresses."""
         return {u for u, n in self.nodes.items() if not n.internal}
 
     def edges(self) -> Iterator[Tuple[str, str]]:

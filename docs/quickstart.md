@@ -1,44 +1,31 @@
 # Quickstart
+<!-- agent-hint
+covers: discover, crawl, Sitemapper
+source: sitemapper/sitemapper.py
+generated: no
+verify: python ../.github/scripts/check_examples.py
+see: discovery.md
+-->
 
-## Install
+All calls on this page send requests to the site.
 
-```bash
-pip install sitemapper
-pip install sitemapper[stealth]   # recommended: adds curl_cffi for TLS impersonation
-pip install sitemapper[anon]      # adds anon_requests for IP rotation
-```
-
-## Passive discovery (no crawl)
-
-```python
-from sitemapper import discover
+```py
+from sitemapper import Sitemapper, crawl, discover
 
 info = discover("https://www.python.org")
 print(info.summary())
-# Sitemaps found: 1
-# URLs in sitemaps: 342
-# Crawl-delay: None
-# ...
-```
 
-`discover()` fetches only robots.txt and the sitemaps listed there (plus
-`/sitemap.xml`).  No HTML pages are touched.
-
-## Active crawl
-
-```python
-from sitemapper import crawl
-
-graph = crawl("https://www.python.org", max_pages=50, max_depth=2)
+graph = crawl("https://www.python.org", max_pages=20, max_depth=1, delay=1.0)
 print(graph.summary())
 ```
 
-## CLI
+| Call | Result |
+| :--- | :--- |
+| `discover(url)` | `SiteDiscovery`, without a request for a page |
+| `crawl(url)` | `LinkGraph` |
+| `Sitemapper(...)` | The same two methods with your settings |
 
-```bash
-# Passive discovery:
-python -m sitemapper https://www.python.org
+A `Sitemapper` keeps the result of `discover` for each address. Its method `discover(url, force=True)` reads it again. The functions `discover` and `crawl` share one `Sitemapper`, so a second `discover` of an address gives the kept result. The function `discover` has no `force`: use a `Sitemapper` to read an address again.
 
-# Crawl and export:
-python -m sitemapper https://www.python.org --crawl --max-pages 50 --json out.json --dot out.dot
-```
+---
+[← Prev](index.md) · [Home](index.md) · [Next →](discovery.md)

@@ -11,19 +11,46 @@ from the ``SITEMAPPER_*`` env namespace:
 """
 from __future__ import annotations
 
+import html
 import os
+import re
 from typing import Optional
+from xml.etree import ElementTree as ET
 
 from unblock_requests import CloudflareSession
 
 _ENV_PREFIX = "SITEMAPPER"
 
+# how the browser of a solver shows a text file, and where its XML viewer keeps an XML file
+_TEXT_VIEW = re.compile(rb'\A\s*<html><head>(?:<meta[^<>]*>)*</head><body>'
+                        rb'<pre style="word-wrap[^<>"]*">(.*)</pre></body></html>\s*\Z', re.DOTALL)
+_XML_VIEWER = "webkit-xml-viewer-source-xml"
+_XML_DECLARATION = re.compile(r"\A\s*<\?xml\s+version[^>]*\?>")
+
+
+def file_of_reply(data: bytes) -> bytes:
+    """The text or XML file of a reply. A browser wraps such a file in a page of
+    its own; every other reply is returned as it is."""
+    shown = _TEXT_VIEW.match(data)
+    if shown:
+        text = html.unescape(shown[1].decode("utf-8", "replace"))
+        # the browser has decoded the file, so the encoding that it declares is past
+        return _XML_DECLARATION.sub("", text).encode()
+    if _XML_VIEWER.encode() in data:
+        try:
+            source = ET.fromstring(data).find(f".//*[@id='{_XML_VIEWER}']")
+        except ET.ParseError:
+            return data
+        if source is not None and len(source):
+            return ET.tostring(source[0])
+    return data
+
 
 def make_session(
     *,
     flaresolverr_url: Optional[str] = None,
-    flaresolverr_fallback: bool = True,
-    wayback_fallback: bool = True,
+    flaresolverr_fallback: Optional[bool] = None,
+    wayback_fallback: Optional[bool] = None,
     timeout: float = 30.0,
 ) -> CloudflareSession:
     """Return a :class:`~unblock_requests.CloudflareSession` configured for
@@ -34,8 +61,11 @@ def make_session(
                                ``SITEMAPPER_FLARESOLVERR_URL``.
         flaresolverr_fallback: Escalate blocked GETs to FlareSolverr; keep
                                the fast curl-cffi path for normal requests.
+                               ``None`` (default) reads
+                               ``SITEMAPPER_FLARESOLVERR_FALLBACK``.
         wayback_fallback:      Fall back to the Wayback Machine when the live
-                               request fails completely.
+                               request fails completely.  ``None`` (default)
+                               reads ``SITEMAPPER_WAYBACK_FALLBACK``.
         timeout:               Default socket timeout in seconds (unused by
                                the session itself but stored for callers).
 

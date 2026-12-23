@@ -1,36 +1,26 @@
-# CLI reference
+# Command line
+<!-- agent-hint
+covers: flags of python -m sitemapper
+source: sitemapper/__main__.py
+generated: no
+verify: python ../.github/scripts/check_examples.py
+see: discovery.md
+-->
 
-```
+```bash
 python -m sitemapper <url> [options]
 ```
 
-## Arguments
+| Flag | Default | Meaning |
+| :--- | :--- | :--- |
+| `--crawl` | off | Crawl the pages. Without it, only discovery |
+| `--max-pages N` | 200 | Pages to get |
+| `--max-depth N` | 3 | Steps from a start address |
+| `--no-same-domain` | off | Follow links to all hosts |
+| `--json FILE` | none | Write the result |
+| `--dot FILE` | none | Write DOT text, only with `--crawl` |
+| `--flaresolverr URL` | none | Server address |
+| `--timeout S` | 30 | Limit of each direct request |
 
-| Argument / Flag        | Default | Description |
-|------------------------|---------|-------------|
-| `url`                  | —       | Base URL to recon. |
-| `--crawl`              | off     | Enable BFS crawl; default is passive discovery. |
-| `--max-pages N`        | 200     | Max internal pages to fetch during crawl. |
-| `--max-depth N`        | 3       | Max BFS depth. |
-| `--same-domain`        | on      | Restrict crawl to same host. |
-| `--no-same-domain`     | off     | Allow crawling across sub-domains. |
-| `--json FILE`          | —       | Write JSON output to FILE. |
-| `--dot FILE`           | —       | Write Graphviz DOT to FILE (requires `--crawl`). |
-| `--flaresolverr URL`   | —       | FlareSolverr base URL. |
-| `--timeout SECONDS`    | 30.0    | Per-request timeout. |
-
-## Examples
-
-```bash
-# Passive discovery — prints summary
-python -m sitemapper https://www.python.org
-
-# Crawl + export
-python -m sitemapper https://www.python.org \
-    --crawl --max-pages 50 --max-depth 2 \
-    --json graph.json --dot graph.dot
-
-# Use FlareSolverr for Cloudflare-protected sites
-python -m sitemapper https://example.com \
-    --flaresolverr http://localhost:8191
-```
+---
+[← Prev](transport.md) · [Home](index.md)

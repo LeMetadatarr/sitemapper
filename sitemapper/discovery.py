@@ -1,18 +1,55 @@
 """Passive site discovery (no crawl): robots.txt + sitemaps."""
 from __future__ import annotations
 
+import codecs
+import re
 from dataclasses import dataclass, field
 from typing import List, Optional, TYPE_CHECKING
 from urllib.parse import urljoin
 
+import requests
+
 from sitemapper.robots import Robots, parse_robots
 from sitemapper.sitemap import Sitemap, SitemapUrl, fetch_sitemaps
+from sitemapper.transport import file_of_reply
 
 if TYPE_CHECKING:
     from unblock_requests import CloudflareSession
 
 _DEFAULT_MAX_SITEMAPS = 50
-_DEFAULT_MAX_URLS = 10_000
+_DEFAULT_MAX_URLS = 50_000
+
+# Title/body markers seen on WAF and CDN soft-block pages (403s, "access
+# denied" interstitials, etc.) that are not Cloudflare JS challenges — those
+# are covered separately by ``unblock_requests.is_challenge``.
+_BLOCK_MARKERS = (
+    "403 forbidden",
+    "access denied",
+    "permission denied",
+    "you have been blocked",
+)
+
+
+_AGENT_LINE = re.compile(r"user-agent\s*:", re.IGNORECASE)
+_NO_RULE_LINE = re.compile(r"$|#|sitemap\s*:", re.IGNORECASE)
+
+
+def _checked_part(text: str) -> str:
+    """The first 1500 characters, without the comments of a robots.txt, which can name
+    what a block page says. The whole file tells whether it is one: it is not a web page,
+    and has a User-agent line or only comments and Sitemap lines."""
+    head = text[:1500]
+    lines = [line.strip() for line in text.splitlines()]
+    if text.lstrip().startswith("<") or not (
+            any(map(_AGENT_LINE.match, lines)) or all(map(_NO_RULE_LINE.match, lines))):
+        return head
+    return "\n".join(line.split("#", 1)[0] for line in head.splitlines())
+
+
+def _is_soft_block(text: str) -> bool:
+    """Heuristically detect a non-Cloudflare block/interstitial page."""
+    head = _checked_part(text or "").lower()
+    return any(marker in head for marker in _BLOCK_MARKERS)
 
 
 @dataclass
@@ -21,6 +58,7 @@ class SiteDiscovery:
 
     Attributes:
         base_url:  The URL that was passed to :func:`discover`.
+        blocked:   Whether robots.txt fetch was blocked (soft block detected).
         robots:    Parsed robots.txt (may have empty fields if unreachable).
         sitemaps:  Each sitemap document fetched.
         urls:      Deduplicated list of all :class:`~sitemapper.sitemap.SitemapUrl`
@@ -28,6 +66,7 @@ class SiteDiscovery:
     """
 
     base_url: str
+    blocked: bool = False
     robots: Robots = field(default_factory=Robots)
     sitemaps: List[Sitemap] = field(default_factory=list)
     urls: List[SitemapUrl] = field(default_factory=list)
@@ -40,6 +79,7 @@ class SiteDiscovery:
     def to_dict(self) -> dict:
         return {
             "base_url": self.base_url,
+            "blocked": self.blocked,
             "robots": self.robots.to_dict(),
             "sitemaps": [s.to_dict() for s in self.sitemaps],
             "url_count": self.url_count,
@@ -47,9 +87,10 @@ class SiteDiscovery:
         }
 
     def summary(self) -> str:
-        sitemap_count = len([s for s in self.sitemaps if not s.is_index])
+        sitemap_count = len([s for s in self.sitemaps if not s.is_index and s.error is None])
         lines = [
             f"Base URL:       {self.base_url}",
+            f"Blocked:        {self.blocked}",
             f"Sitemaps found: {sitemap_count}",
             f"URLs in sitemaps: {self.url_count}",
             f"Crawl-delay:    {self.robots.crawl_delay}",
@@ -89,16 +130,35 @@ def discover(
     Returns:
         A populated :class:`SiteDiscovery`.
     """
+    try:
+        from unblock_requests import is_challenge as _is_challenge
+    except ImportError:
+        def _is_challenge(text): return False
+
     # Normalise base — strip trailing slash.
     base = base_url.rstrip("/")
 
     # 1. Fetch robots.txt (soft-fail — recon must not break on missing robots).
     robots_url = urljoin(base + "/", "robots.txt")
     robots_text = ""
+    blocked = False
     try:
         r = session.get(robots_url, timeout=timeout)
         if r.status_code == 200:
-            robots_text = r.text
+            source = file_of_reply(r.content)
+            if source is r.content and not source.startswith(codecs.BOM_UTF8):
+                robots_text = r.text
+            else:  # utf-8-sig drops the byte order mark, which would hide the first line
+                robots_text = source.decode("utf-8-sig", "replace")
+            if _is_challenge(robots_text) or _is_soft_block(robots_text):
+                blocked = True
+                robots_text = ""
+    except RuntimeError as exc:  # the session raises for a challenge page
+        blocked = "challenge served" in str(exc)
+    except requests.HTTPError as exc:  # a solver that gives up answers with status 500
+        # its other messages, a timeout among them, do not say that the site refused
+        blocked = exc.response is not None \
+            and "Cloudflare has blocked this request" in exc.response.text
     except Exception:
         pass
     robots = parse_robots(robots_text, base_url=robots_url)
@@ -128,6 +188,7 @@ def discover(
 
     return SiteDiscovery(
         base_url=base_url,
+        blocked=blocked,
         robots=robots,
         sitemaps=sitemaps,
         urls=all_urls,

@@ -1,0 +1,98 @@
+# Changelog
+
+## [0.1.9a1](https://github.com/LeMetadatarr/sitemapper/tree/0.1.9a1) (2026-12-23)
+
+[Full Changelog](https://github.com/LeMetadatarr/sitemapper/compare/0.1.8a1...0.1.9a1)
+
+**Merged pull requests:**
+
+- fix: cut the checked part of a robots.txt before its comments are removed [\#31](https://github.com/LeMetadatarr/sitemapper/pull/31) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.1.8a1](https://github.com/LeMetadatarr/sitemapper/tree/0.1.8a1) (2026-12-23)
+
+[Full Changelog](https://github.com/LeMetadatarr/sitemapper/compare/0.1.7a1...0.1.8a1)
+
+**Merged pull requests:**
+
+- fix: read a robots.txt with a byte order mark or a block word in a comment [\#28](https://github.com/LeMetadatarr/sitemapper/pull/28) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.1.7a1](https://github.com/LeMetadatarr/sitemapper/tree/0.1.7a1) (2026-12-23)
+
+[Full Changelog](https://github.com/LeMetadatarr/sitemapper/compare/0.1.6a1...0.1.7a1)
+
+**Merged pull requests:**
+
+- fix: read robots.txt and sitemaps that a solver wraps in a browser page [\#24](https://github.com/LeMetadatarr/sitemapper/pull/24) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.1.6a1](https://github.com/LeMetadatarr/sitemapper/tree/0.1.6a1) (2026-12-23)
+
+[Full Changelog](https://github.com/LeMetadatarr/sitemapper/compare/0.1.5a1...0.1.6a1)
+
+**Merged pull requests:**
+
+- fix: report a robots.txt that the session refuses as blocked [\#22](https://github.com/LeMetadatarr/sitemapper/pull/22) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+- docs: the time limit of a request through FlareSolverr [\#20](https://github.com/LeMetadatarr/sitemapper/pull/20) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.1.5a1](https://github.com/LeMetadatarr/sitemapper/tree/0.1.5a1) (2026-12-23)
+
+[Full Changelog](https://github.com/LeMetadatarr/sitemapper/compare/0.1.4a3...0.1.5a1)
+
+**Merged pull requests:**
+
+- fix: count read sitemaps only, and hold the same-domain rule for seeds [\#18](https://github.com/LeMetadatarr/sitemapper/pull/18) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.1.4a3](https://github.com/LeMetadatarr/sitemapper/tree/0.1.4a3) (2026-12-23)
+
+[Full Changelog](https://github.com/LeMetadatarr/sitemapper/compare/0.1.4a2...0.1.4a3)
+
+**Merged pull requests:**
+
+- docs: README, docs index, navigation and agent hints [\#17](https://github.com/LeMetadatarr/sitemapper/pull/17) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.1.4a2](https://github.com/LeMetadatarr/sitemapper/tree/0.1.4a2) (2026-12-23)
+
+[Full Changelog](https://github.com/LeMetadatarr/sitemapper/compare/0.1.4a1...0.1.4a2)
+
+**Merged pull requests:**
+
+- test: deselect the live tests in a plain pytest run [\#14](https://github.com/LeMetadatarr/sitemapper/pull/14) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.1.4a1](https://github.com/LeMetadatarr/sitemapper/tree/0.1.4a1) (2026-12-22)
+
+[Full Changelog](https://github.com/LeMetadatarr/sitemapper/compare/0.1.3a1...0.1.4a1)
+
+**Merged pull requests:**
+
+- fix: install sitemapper from a clone, not from PyPI [\#12](https://github.com/LeMetadatarr/sitemapper/pull/12) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.1.3a1](https://github.com/LeMetadatarr/sitemapper/tree/0.1.3a1) (2026-12-22)
+
+[Full Changelog](https://github.com/LeMetadatarr/sitemapper/compare/0.1.2a1...0.1.3a1)
+
+**Merged pull requests:**
+
+- fix\(ci\): require Python 3.11 or later [\#10](https://github.com/LeMetadatarr/sitemapper/pull/10) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.1.2a1](https://github.com/LeMetadatarr/sitemapper/tree/0.1.2a1) (2026-12-22)
+
+[Full Changelog](https://github.com/LeMetadatarr/sitemapper/compare/0.1.1a1...0.1.2a1)
+
+**Merged pull requests:**
+
+- fix\(ci\): pass only the secrets each reusable workflow declares [\#8](https://github.com/LeMetadatarr/sitemapper/pull/8) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.1.1a1](https://github.com/LeMetadatarr/sitemapper/tree/0.1.1a1) (2026-08-14)
+
+[Full Changelog](https://github.com/LeMetadatarr/sitemapper/compare/cd45111dfa439b7bae90a23e8caa28b352a7b29c...0.1.1a1)
+
+**Merged pull requests:**
+
+- ci: add standard GitHub Actions workflows [\#6](https://github.com/LeMetadatarr/sitemapper/pull/6) ([JarbasAl](https://github.com/JarbasAl))
+- deep: bugs, real-fixture tests, docs/examples [\#5](https://github.com/LeMetadatarr/sitemapper/pull/5) ([JarbasAl](https://github.com/JarbasAl))
+- docs: QA pass — accuracy, org-move URLs, related projects [\#4](https://github.com/LeMetadatarr/sitemapper/pull/4) ([JarbasAl](https://github.com/JarbasAl))
+- docs: rewrite README in Simplified Technical English [\#3](https://github.com/LeMetadatarr/sitemapper/pull/3) ([JarbasAl](https://github.com/JarbasAl))
+- Configure Renovate [\#1](https://github.com/LeMetadatarr/sitemapper/pull/1) ([renovate[bot]](https://github.com/apps/renovate))
+
+
+
+\* *This Changelog was automatically generated by [github_changelog_generator](https://github.com/github-changelog-generator/github-changelog-generator)*

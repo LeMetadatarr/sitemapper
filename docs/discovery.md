@@ -1,52 +1,45 @@
 # Discovery
+<!-- agent-hint
+covers: SiteDiscovery, Robots, Sitemap, limits
+source: sitemapper/discovery.py, sitemapper/robots.py, sitemapper/sitemap.py
+generated: no
+verify: python ../.github/scripts/check_examples.py
+see: quickstart.md
+-->
 
-`discover(base_url, *, timeout=30.0) -> SiteDiscovery` is the passive
-entry point.  It fetches:
+`discover` gets `robots.txt`, then each sitemap that it names and `/sitemap.xml`. A sitemap index adds its children to the list. Files with gzip are unpacked.
 
-1. `robots.txt` — extracts `Sitemap:` directives, `Crawl-delay`, and
-   `Disallow`/`Allow` rules.
-2. All sitemap documents referenced in `robots.txt` plus the conventional
-   `/sitemap.xml`.  Sitemapindex documents are recursed one level deep.
-   Gzip-compressed sitemaps (`.gz`) are transparently decompressed.
+## `SiteDiscovery`
 
-No HTML pages are fetched.
+`base_url`, `blocked`, `robots`, `sitemaps`, `urls` (each address one time), `url_count`, `summary()`, `to_dict()`. `to_dict` holds the first 20 addresses.
 
-## SiteDiscovery
+## `Robots`
 
-```python
-info.base_url       # str
-info.robots         # Robots
-info.sitemaps       # list[Sitemap]
-info.urls           # list[SitemapUrl]  (deduplicated)
-info.url_count      # int
-info.summary()      # human-readable str
-info.to_dict()      # JSON-serialisable dict
-```
+`sitemaps`, `crawl_delay` (the first one in the file), `groups`, `raw_text`, `is_allowed(url, user_agent="*")`.
 
-## Robots
+## `Sitemap` and `SitemapUrl`
 
-```python
-info.robots.sitemaps        # list[str] — Sitemap: directive URLs
-info.robots.crawl_delay     # float | None
-info.robots.is_allowed(url) # bool — delegates to urllib.robotparser
-info.robots.groups          # list[RobotsGroup]
-```
+`Sitemap`: `url`, `urls`, `child_sitemaps`, `is_index`, `error`. `SitemapUrl`: `loc`, `lastmod`, `changefreq`, `priority`.
 
-## Sitemap / SitemapUrl
+## Limits
 
-```python
-sm.url           # str
-sm.is_index      # bool
-sm.urls          # list[SitemapUrl]
-sm.child_sitemaps  # list[str]  (for sitemapindex)
+| Setting of `Sitemapper` | Default |
+| :--- | :--- |
+| `max_sitemaps` | 50 |
+| `max_urls` | 50,000 |
 
-u.loc            # str
-u.lastmod        # str | None
-u.changefreq     # str | None
-u.priority       # float | None
-```
+`fetch_sitemaps` alone has a default of 10,000 addresses.
 
-## Caps
+## What to check
 
-Pass `max_sitemaps=` and `max_urls=` to `Sitemapper()` or `discover()` to
-control runaway behaviour on very large sites.
+- `blocked` is `True` for a `robots.txt` with status 200 whose first 1500 characters hold the text of a block page, and when the session raises its `bot challenge served` error for it. A status 403 without such a page gives `blocked=False` and empty rules, and empty rules allow all. Comments are left out of the block page check when the file is not a web page, and has a `User-agent` line or holds only comments and `Sitemap` lines.
+- A sitemap that failed stays in `sitemaps` with `error` set. The count "Sitemaps found" of `summary()` does not include it.
+
+---
+[← Prev](quickstart.md) · [Home](index.md) · [Next →](crawl_graph.md)
+
+## A solver or a browser service
+
+In `flaresolverr` and `browserless` mode a browser fetches each file, and it wraps a text or XML file in a page of its own. `discover` takes the file out of that page. A browser applies the XSL style sheet of a sitemap that names one (`xml-stylesheet`). The reply then does not hold the XML, and the sitemap has an `error`.
+
+`blocked` is also `True` when FlareSolverr answers that the site has blocked the request. A solve that times out leaves `blocked` as `False`, because FlareSolverr gives that message for every slow page.
