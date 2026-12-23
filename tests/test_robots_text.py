@@ -54,6 +54,24 @@ def test_a_block_page_is_still_found(body):
     assert discover(SITE, served(body.encode())).blocked is True
 
 
+def test_long_comments_do_not_bring_a_rule_into_the_checked_part():
+    body = "User-agent: *\n" + "# mail us\n" * 200 + "Disallow: /access denied\n"
+    result = discover(SITE, served(body.encode()))
+    assert result.blocked is False
+    assert not result.robots.is_allowed(f"{SITE}/access%20denied")
+
+
+def test_a_block_page_with_a_line_like_a_rule_is_still_found():
+    body = b"Allow: GET, HEAD\nError #1020: access denied\n"
+    assert discover(SITE, served(body)).blocked is True
+
+
+@pytest.mark.xfail(reason="sitemapper#30", strict=True)
+def test_a_block_page_that_names_the_user_agent_is_still_found():
+    body = b"Error #1020: access denied\nUser-agent: Mozilla/5.0\n"
+    assert discover(SITE, served(body)).blocked is True
+
+
 @pytest.mark.parametrize("encoding", ["utf-8", "ISO-8859-1"])
 def test_a_bom_does_not_hide_the_first_group(encoding):
     """``requests`` reads a text reply without a charset as ISO-8859-1."""
