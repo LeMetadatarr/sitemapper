@@ -5,8 +5,11 @@ from dataclasses import dataclass, field
 from typing import List, Optional, TYPE_CHECKING
 from urllib.parse import urljoin
 
+import requests
+
 from sitemapper.robots import Robots, parse_robots
 from sitemapper.sitemap import Sitemap, SitemapUrl, fetch_sitemaps
+from sitemapper.transport import file_of_reply
 
 if TYPE_CHECKING:
     from unblock_requests import CloudflareSession
@@ -124,12 +127,17 @@ def discover(
     try:
         r = session.get(robots_url, timeout=timeout)
         if r.status_code == 200:
-            robots_text = r.text
+            source = file_of_reply(r.content)
+            robots_text = r.text if source is r.content else source.decode("utf-8", "replace")
             if _is_challenge(robots_text) or _is_soft_block(robots_text):
                 blocked = True
                 robots_text = ""
     except RuntimeError as exc:  # the session raises for a challenge page
         blocked = "challenge served" in str(exc)
+    except requests.HTTPError as exc:  # a solver that gives up answers with status 500
+        # its other messages, a timeout among them, do not say that the site refused
+        blocked = exc.response is not None \
+            and "Cloudflare has blocked this request" in exc.response.text
     except Exception:
         pass
     robots = parse_robots(robots_text, base_url=robots_url)
