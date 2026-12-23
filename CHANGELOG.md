@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.1.7a1](https://github.com/LeMetadatarr/sitemapper/tree/0.1.7a1) (2026-12-23)
+
+[Full Changelog](https://github.com/LeMetadatarr/sitemapper/compare/0.1.6a1...0.1.7a1)
+
+**Merged pull requests:**
+
+- fix: read robots.txt and sitemaps that a solver wraps in a browser page [\#24](https://github.com/LeMetadatarr/sitemapper/pull/24) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.1.6a1](https://github.com/LeMetadatarr/sitemapper/tree/0.1.6a1) (2026-12-23)
 
 [Full Changelog](https://github.com/LeMetadatarr/sitemapper/compare/0.1.5a1...0.1.6a1)
