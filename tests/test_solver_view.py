@@ -6,6 +6,7 @@ import pytest
 import requests
 
 from sitemapper.discovery import discover
+from sitemapper.sitemap import fetch_sitemaps
 from sitemapper.transport import make_session
 
 SITE = "https://example.com"
@@ -70,6 +71,31 @@ def test_a_sitemap_in_the_view_of_the_browser_is_read(solver, view):
     result = run()
     assert [(u.loc, u.lastmod) for u in result.urls] == [(f"{SITE}/a?x=1&y=2", "2026-01-02")]
     assert [s.error for s in result.sitemaps] == [None]
+
+
+@pytest.mark.parametrize("encoding", ["ISO-8859-1", "windows-1252", "UTF-16"])
+def test_the_text_view_reads_a_declared_encoding_like_a_direct_read(solver, encoding):
+    """The browser has decoded the file, so its declaration no longer holds."""
+    pages, _ = solver
+    address = f"{SITE}/sitemap.xml"
+    source = (f'<?xml version="1.0" encoding="{encoding}"?>\n'
+              '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
+              f"<url><loc>{SITE}/café</loc></url></urlset>")
+
+    class Direct:
+        def get(self, url, timeout=None):
+            reply = requests.Response()
+            reply.status_code, reply.url, reply._content = 200, url, source.encode(encoding)
+            return reply
+
+    def read(session):
+        sitemap, = fetch_sitemaps([address], session)
+        return sitemap.error, [u.loc for u in sitemap.urls]
+
+    pages[address] = text_view(source)
+    direct = read(Direct())
+    assert direct == (None, [f"{SITE}/café"])
+    assert read(make_session(flaresolverr_url="http://solver.test", wayback_fallback=False)) == direct
 
 
 @pytest.mark.parametrize("message, blocked", [

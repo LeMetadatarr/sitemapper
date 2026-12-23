@@ -25,6 +25,7 @@ _ENV_PREFIX = "SITEMAPPER"
 _TEXT_VIEW = re.compile(rb'\A\s*<html><head>(?:<meta[^<>]*>)*</head><body>'
                         rb'<pre style="word-wrap[^<>"]*">(.*)</pre></body></html>\s*\Z', re.DOTALL)
 _XML_VIEWER = "webkit-xml-viewer-source-xml"
+_XML_DECLARATION = re.compile(r"\A\s*<\?xml\s[^>]*\?>")
 
 
 def file_of_reply(data: bytes) -> bytes:
@@ -32,7 +33,9 @@ def file_of_reply(data: bytes) -> bytes:
     its own; every other reply is returned as it is."""
     shown = _TEXT_VIEW.match(data)
     if shown:
-        return html.unescape(shown[1].decode("utf-8", "replace")).encode()
+        text = html.unescape(shown[1].decode("utf-8", "replace"))
+        # the browser has decoded the file, so the encoding that it declares is past
+        return _XML_DECLARATION.sub("", text).encode()
     if _XML_VIEWER.encode() in data:
         try:
             source = ET.fromstring(data).find(f".//*[@id='{_XML_VIEWER}']")

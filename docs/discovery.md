@@ -40,6 +40,6 @@ see: quickstart.md
 
 ## A solver or a browser service
 
-In `flaresolverr` and `browserless` mode a browser fetches each file, and it wraps a text or XML file in a page of its own. `discover` takes the file out of that page. A browser applies the style sheet of a sitemap that names one (`xml-stylesheet`). The reply then does not hold the XML, and the sitemap has an `error`.
+In `flaresolverr` and `browserless` mode a browser fetches each file, and it wraps a text or XML file in a page of its own. `discover` takes the file out of that page. A browser applies the XSL style sheet of a sitemap that names one (`xml-stylesheet`). The reply then does not hold the XML, and the sitemap has an `error`.
 
 `blocked` is also `True` when FlareSolverr answers that the site has blocked the request. A solve that times out leaves `blocked` as `False`, because FlareSolverr gives that message for every slow page.
