@@ -61,6 +61,16 @@ def test_long_comments_do_not_bring_a_rule_into_the_checked_part():
     assert not result.robots.is_allowed(f"{SITE}/access%20denied")
 
 
+@pytest.mark.parametrize("start", [1495, 1600], ids=["line-cut-in-two", "line-after-the-part"])
+def test_a_long_comment_header_is_left_out(start):
+    """The first ``User-agent`` line starts at *start*, at or past the checked part."""
+    header = "# 403 forbidden pages\n"
+    header += "#" * (start - len(header) - 1) + "\n"
+    result = discover(SITE, served((header + RULES).encode()))
+    assert result.blocked is False
+    assert not result.robots.is_allowed(f"{SITE}/private")
+
+
 def test_a_block_page_with_a_line_like_a_rule_is_still_found():
     body = b"Allow: GET, HEAD\nError #1020: access denied\n"
     assert discover(SITE, served(body)).blocked is True
