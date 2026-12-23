@@ -25,7 +25,7 @@ _ENV_PREFIX = "SITEMAPPER"
 _TEXT_VIEW = re.compile(rb'\A\s*<html><head>(?:<meta[^<>]*>)*</head><body>'
                         rb'<pre style="word-wrap[^<>"]*">(.*)</pre></body></html>\s*\Z', re.DOTALL)
 _XML_VIEWER = "webkit-xml-viewer-source-xml"
-_XML_DECLARATION = re.compile(r"\A\s*<\?xml\s[^>]*\?>")
+_XML_DECLARATION = re.compile(r"\A\s*<\?xml\s+version[^>]*\?>")
 
 
 def file_of_reply(data: bytes) -> bytes:
