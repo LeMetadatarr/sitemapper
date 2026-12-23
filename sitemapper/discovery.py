@@ -30,23 +30,25 @@ _BLOCK_MARKERS = (
 )
 
 
-_DIRECTIVE = re.compile(r"(user-agent|allow|disallow|sitemap)\s*:", re.IGNORECASE)
+_AGENT_LINE = re.compile(r"user-agent\s*:", re.IGNORECASE)
+_NO_RULE_LINE = re.compile(r"$|#|sitemap\s*:", re.IGNORECASE)
 
 
-def _without_comments(text: str) -> str:
-    """A robots.txt without its comments, which can name what a block page says.
-    A web page, and a text with neither a directive nor only comments, stays whole."""
+def _checked_part(text: str) -> str:
+    """The first 1500 characters, without the comments of a robots.txt, which can name
+    what a block page says. The whole file tells whether it is one: it is not a web page,
+    and has a User-agent line or only comments and Sitemap lines."""
+    head = text[:1500]
     lines = [line.strip() for line in text.splitlines()]
     if text.lstrip().startswith("<") or not (
-            any(map(_DIRECTIVE.match, lines))
-            or all(not line or line.startswith("#") for line in lines)):
-        return text
-    return "\n".join(line.split("#", 1)[0] for line in lines)
+            any(map(_AGENT_LINE.match, lines)) or all(map(_NO_RULE_LINE.match, lines))):
+        return head
+    return "\n".join(line.split("#", 1)[0] for line in head.splitlines())
 
 
 def _is_soft_block(text: str) -> bool:
     """Heuristically detect a non-Cloudflare block/interstitial page."""
-    head = _without_comments(text or "")[:1500].lower()
+    head = _checked_part(text or "").lower()
     return any(marker in head for marker in _BLOCK_MARKERS)
 
 
