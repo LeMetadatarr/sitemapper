@@ -1,10 +1,13 @@
 """Offline tests for site discovery."""
+from json import dumps
 from pathlib import Path
 from unittest.mock import MagicMock
 
 import pytest
+import requests
 
 from sitemapper.discovery import discover
+from sitemapper.transport import make_session
 
 _FIXTURES = Path(__file__).parent / "fixtures"
 
@@ -238,3 +241,46 @@ def test_discover_blocked_page_yields_no_sitemap_directives():
 def test_a_sitemap_that_failed_is_not_counted():
     info = discover("https://example.com", _make_mock_session({}))
     assert "Sitemaps found: 0" in info.summary()
+
+
+_CHALLENGE = b"<html><head><title>Just a moment...</title></head><body></body></html>"
+
+
+def _reply(body: bytes, status: int = 200) -> requests.Response:
+    reply = requests.Response()
+    reply.status_code, reply._content = status, body
+    reply.headers["Content-Type"] = "text/html"
+    return reply
+
+
+@pytest.mark.parametrize("status", [200, 403, 503])
+def test_a_challenge_that_the_session_refuses_is_blocked(monkeypatch, status):
+    """In requests mode the session raises for a challenge page."""
+    monkeypatch.setenv("SITEMAPPER_TRANSPORT", "requests")
+    monkeypatch.setattr(
+        requests.adapters.HTTPAdapter, "send",
+        lambda self, request, **kw: _reply(_CHALLENGE, status)
+        if request.url.endswith("robots.txt") else _reply(b"", 404))
+    result = discover("https://example.com", make_session(wayback_fallback=False))
+    assert result.blocked is True and result.robots.sitemaps == []
+
+
+def test_a_solved_page_that_is_still_a_challenge_is_blocked(monkeypatch):
+    """In flaresolverr mode, whether the session returns the page or raises."""
+    monkeypatch.setenv("SITEMAPPER_TRANSPORT", "flaresolverr")
+    solved = {"status": "ok", "solution": {"response": _CHALLENGE.decode(), "status": 200}}
+    monkeypatch.setattr(requests, "post",
+                        lambda url, json, timeout: _reply(dumps(solved).encode()))
+    session = make_session(flaresolverr_url="http://solver.test", wayback_fallback=False)
+    assert discover("https://example.com", session).blocked is True
+
+
+@pytest.mark.parametrize("error, blocked", [
+    (RuntimeError("bot challenge served"), True),
+    (RuntimeError("Cloudflare challenge served"), True),  # releases before 0.3
+    (RuntimeError("no Wayback Machine snapshot available"), False),
+    (ConnectionError("refused"), False),
+])
+def test_only_the_refusal_of_a_challenge_is_a_block(error, blocked):
+    session = _make_mock_session({"https://example.com/robots.txt": error})
+    assert discover("https://example.com", session).blocked is blocked
