@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.1.6a1](https://github.com/LeMetadatarr/sitemapper/tree/0.1.6a1) (2026-12-23)
+
+[Full Changelog](https://github.com/LeMetadatarr/sitemapper/compare/0.1.5a1...0.1.6a1)
+
+**Merged pull requests:**
+
+- fix: report a robots.txt that the session refuses as blocked [\#22](https://github.com/LeMetadatarr/sitemapper/pull/22) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+- docs: the time limit of a request through FlareSolverr [\#20](https://github.com/LeMetadatarr/sitemapper/pull/20) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.1.5a1](https://github.com/LeMetadatarr/sitemapper/tree/0.1.5a1) (2026-12-23)
 
 [Full Changelog](https://github.com/LeMetadatarr/sitemapper/compare/0.1.4a3...0.1.5a1)
