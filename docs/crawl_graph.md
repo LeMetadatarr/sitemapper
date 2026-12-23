@@ -10,7 +10,7 @@ internal HTML page and builds a directed link graph.
 |-----------------|---------|-------------|
 | `max_pages`     | 200     | Maximum internal pages fetched. |
 | `max_depth`     | 3       | Maximum BFS depth from the seed. |
-| `same_domain`   | True    | Restrict enqueuing to the same host (treats `www.` as equivalent). |
+| `same_domain`   | True    | Restrict enqueuing to the same host (treats `www.` as equivalent). A sitemap address of another host is an external node. |
 | `use_sitemap`   | True    | Seed additional URLs from the site's sitemaps. |
 | `respect_robots`| True    | Follow `Disallow` rules from robots.txt. |
 | `delay`         | None    | Fixed inter-fetch delay (overrides `Crawl-delay` from robots.txt). |

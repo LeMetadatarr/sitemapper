@@ -13,7 +13,7 @@ python -m sitemapper <url> [options]
 | `--max-pages N`        | 200     | Max internal pages to fetch during crawl. |
 | `--max-depth N`        | 3       | Max BFS depth. |
 | `--same-domain`        | on      | Restrict crawl to same host. |
-| `--no-same-domain`     | off     | Allow crawling across sub-domains. |
+| `--no-same-domain`     | off     | Also crawl pages of other hosts. |
 | `--json FILE`          | none    | Write JSON output to FILE. |
 | `--dot FILE`           | none    | Write Graphviz DOT to FILE (requires `--crawl`). |
 | `--flaresolverr URL`   | none    | FlareSolverr base URL. |

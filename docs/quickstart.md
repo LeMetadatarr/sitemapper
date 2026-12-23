@@ -11,8 +11,12 @@ uv venv
 source .venv/bin/activate
 uv pip install --prerelease=allow .
 uv pip install --prerelease=allow ".[stealth]"   # recommended: adds curl_cffi TLS impersonation
-uv pip install --prerelease=allow ".[anon]"   # adds anon_requests for IP rotation
+uv pip install --prerelease=allow ".[anon]"   # adds anon_requests
 ```
+
+sitemapper does not import `anon_requests`. With `SITEMAPPER_PROXY_ON_429=1`,
+`unblock_requests` uses it to send a request that got a 429 again through
+rotating free proxies. A request with a credential does not go through them.
 
 ## Passive discovery (no crawl)
 

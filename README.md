@@ -98,7 +98,7 @@ graph.summary()
 ## Related projects
 
 - [`unblock_requests`](https://github.com/LeMetadatarr/unblock_requests) supplies the transport layer that handles Cloudflare-fronted sites.
-- [`anon_requests`](https://github.com/LeMetadatarr/anon_requests) adds IP rotation, used by the optional `sitemapper[anon]` extra.
+- [`anon_requests`](https://github.com/LeMetadatarr/anon_requests) adds IP rotation. The `sitemapper[anon]` extra installs it for `SITEMAPPER_PROXY_ON_429=1`.
 
 ## Docs
 
