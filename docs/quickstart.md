@@ -25,7 +25,7 @@ print(graph.summary())
 | `crawl(url)` | `LinkGraph` |
 | `Sitemapper(...)` | The same two methods with your settings |
 
-A `Sitemapper` keeps the result of `discover` for each address. `discover(url, force=True)` reads it again. The functions `discover` and `crawl` share one `Sitemapper`, so a second `discover` of an address gives the kept result.
+A `Sitemapper` keeps the result of `discover` for each address. Its method `discover(url, force=True)` reads it again. The functions `discover` and `crawl` share one `Sitemapper`, so a second `discover` of an address gives the kept result. The function `discover` has no `force`: use a `Sitemapper` to read an address again.
 
 ---
 [← Prev](index.md) · [Home](index.md) · [Next →](discovery.md)

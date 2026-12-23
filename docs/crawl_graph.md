@@ -13,16 +13,18 @@ see: discovery.md
 | :--- | :--- | :--- |
 | `max_pages` | 200 | Pages to get |
 | `max_depth` | 3 | Steps from a start address |
-| `same_domain` | `True` | Follow only the host of `base_url`, with or without `www.`. `False` follows all hosts |
+| `same_domain` | `True` | Follow only the host of `base_url`, with or without `www.`. `False` follows all hosts, and counts each as internal |
 | `use_sitemap` | `True` | Start also from the addresses of the sitemaps |
 | `respect_robots` | `True` | Apply `Disallow` and `Crawl-delay` |
 | `delay` | `None` | Seconds between pages, in place of `Crawl-delay` |
 
-The addresses of the sitemaps are start addresses, also when they are on another host. When they are `max_pages` or more, the crawl adds no linked page. Set `use_sitemap=False` to follow the links.
+The addresses of the sitemaps are start addresses, also when they are on another host. When they are `max_pages` or more, the crawl gets no linked page. Set `use_sitemap=False` to follow the links.
 
 A request that fails gives status 0. Links to files such as images, `.css` or `.pdf` are left out.
 
 ## A made-up site
+
+`sitemapper.crawler.crawl` takes a session and runs no discovery.
 
 ```python
 from sitemapper.crawler import crawl
@@ -60,7 +62,7 @@ print(graph.domains())
 
 `nodes`, `adjacency`, `internal`, `external`, `edges()`, `domains()`, `to_dict()`, `to_json(indent=2)`, `to_dot()`, `summary()`.
 
-A `Node` has `url`, `internal`, `depth`, `status`, `content_type` and `title`. `to_dict()` adds `out_degree` and `in_degree`. Draw the DOT text with `dot -Tsvg graph.dot -o graph.svg`.
+A `Node` has `url`, `internal`, `depth`, `status`, `content_type` and `title`. `LinkGraph.to_dict()` adds `out_degree` and `in_degree` to each node. In `Node.to_dict()` both are always 0. Draw the DOT text with `dot -Tsvg graph.dot -o graph.svg`.
 
 ---
 [← Prev](discovery.md) · [Home](index.md) · [Next →](transport.md)
