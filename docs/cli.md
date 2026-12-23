@@ -20,7 +20,7 @@ python -m sitemapper <url> [options]
 | `--json FILE` | none | Write the result |
 | `--dot FILE` | none | Write DOT text, only with `--crawl` |
 | `--flaresolverr URL` | none | Server address |
-| `--timeout S` | 30 | Wait for each request |
+| `--timeout S` | 30 | Limit of each direct request |
 
 ---
 [← Prev](transport.md) · [Home](index.md)

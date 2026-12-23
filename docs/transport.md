@@ -27,7 +27,7 @@ sitemapper = Sitemapper(flaresolverr_url="http://localhost:8191", flaresolverr_f
 session = make_session(flaresolverr_url="http://localhost:8191")
 ```
 
-`timeout` is the wait for each request, 30 seconds by default. Give it to `Sitemapper(...)`, or to the functions `discover(url, timeout=60.0)` and `crawl(url, timeout=60.0)`. The two methods of a `Sitemapper` do not take it.
+`timeout` is the limit of each direct request, 30 seconds by default. A request through the FlareSolverr server has the time for one solve and 30 seconds more: 90 seconds at the start. Give it to `Sitemapper(...)`, or to the functions `discover(url, timeout=60.0)` and `crawl(url, timeout=60.0)`. The two methods of a `Sitemapper` do not take it.
 
 ---
 [← Prev](crawl_graph.md) · [Home](index.md) · [Next →](cli.md)
