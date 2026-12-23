@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.1.5a1](https://github.com/LeMetadatarr/sitemapper/tree/0.1.5a1) (2026-12-23)
+
+[Full Changelog](https://github.com/LeMetadatarr/sitemapper/compare/0.1.4a3...0.1.5a1)
+
+**Merged pull requests:**
+
+- fix: count read sitemaps only, and hold the same-domain rule for seeds [\#18](https://github.com/LeMetadatarr/sitemapper/pull/18) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.1.4a3](https://github.com/LeMetadatarr/sitemapper/tree/0.1.4a3) (2026-12-23)
 
 [Full Changelog](https://github.com/LeMetadatarr/sitemapper/compare/0.1.4a2...0.1.4a3)
