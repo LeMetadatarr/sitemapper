@@ -1,6 +1,8 @@
 """Passive site discovery (no crawl): robots.txt + sitemaps."""
 from __future__ import annotations
 
+import codecs
+import re
 from dataclasses import dataclass, field
 from typing import List, Optional, TYPE_CHECKING
 from urllib.parse import urljoin
@@ -28,9 +30,23 @@ _BLOCK_MARKERS = (
 )
 
 
+_DIRECTIVE = re.compile(r"(user-agent|allow|disallow|sitemap)\s*:", re.IGNORECASE)
+
+
+def _without_comments(text: str) -> str:
+    """A robots.txt without its comments, which can name what a block page says.
+    A web page, and a text with neither a directive nor only comments, stays whole."""
+    lines = [line.strip() for line in text.splitlines()]
+    if text.lstrip().startswith("<") or not (
+            any(map(_DIRECTIVE.match, lines))
+            or all(not line or line.startswith("#") for line in lines)):
+        return text
+    return "\n".join(line.split("#", 1)[0] for line in lines)
+
+
 def _is_soft_block(text: str) -> bool:
     """Heuristically detect a non-Cloudflare block/interstitial page."""
-    head = (text or "")[:1500].lower()
+    head = _without_comments(text or "")[:1500].lower()
     return any(marker in head for marker in _BLOCK_MARKERS)
 
 
@@ -128,7 +144,10 @@ def discover(
         r = session.get(robots_url, timeout=timeout)
         if r.status_code == 200:
             source = file_of_reply(r.content)
-            robots_text = r.text if source is r.content else source.decode("utf-8", "replace")
+            if source is r.content and not source.startswith(codecs.BOM_UTF8):
+                robots_text = r.text
+            else:  # utf-8-sig drops the byte order mark, which would hide the first line
+                robots_text = source.decode("utf-8-sig", "replace")
             if _is_challenge(robots_text) or _is_soft_block(robots_text):
                 blocked = True
                 robots_text = ""

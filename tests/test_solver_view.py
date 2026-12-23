@@ -64,6 +64,15 @@ def test_the_first_line_of_robots_counts(solver):
     assert result.robots.raw_text == ROBOTS and result.blocked is False
 
 
+def test_a_robots_that_starts_like_a_declaration_stays_whole(solver):
+    pages, _ = solver
+    body = "<?xml sitemap below\n" + ROBOTS + "# really?>\n"
+    pages[f"{SITE}/robots.txt"] = text_view(body)
+    result = run()
+    assert result.robots.raw_text == body
+    assert not result.robots.is_allowed(f"{SITE}/private")
+
+
 @pytest.mark.parametrize("view", [xml_view, text_view], ids=["xml-viewer", "text-view"])
 def test_a_sitemap_in_the_view_of_the_browser_is_read(solver, view):
     pages, _ = solver
