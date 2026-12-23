@@ -118,10 +118,13 @@ def crawl(
     seeds = [_normalise(base_url)] + [_normalise(u) for u in (seed_urls or [])]
     for s in seeds:
         if s not in visited:
-            queue.append((s, 0))
             visited.add(s)
+            # the rule for links: with same_domain, another host is not crawled
+            internal = not same_domain or _same_domain(base_url, s)
+            if internal:
+                queue.append((s, 0))
             # Pre-register the node so external references to it are linked.
-            graph.add_node(Node(url=s, internal=True, depth=0))
+            graph.add_node(Node(url=s, internal=internal, depth=0))
 
     pages_fetched = 0
 

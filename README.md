@@ -21,7 +21,7 @@ source .venv/bin/activate
 uv pip install --prerelease=allow .
 ```
 
-The extra `stealth` adds `curl_cffi`, for the TLS fingerprint of a browser.
+The extra `stealth` adds `curl_cffi`, for the TLS fingerprint of a browser. The extra `anon` adds `anon_requests`, for [`SITEMAPPER_PROXY_ON_429`](docs/transport.md).
 
 ## Use
 

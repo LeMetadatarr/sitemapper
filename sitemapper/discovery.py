@@ -66,7 +66,7 @@ class SiteDiscovery:
         }
 
     def summary(self) -> str:
-        sitemap_count = len([s for s in self.sitemaps if not s.is_index])
+        sitemap_count = len([s for s in self.sitemaps if not s.is_index and s.error is None])
         lines = [
             f"Base URL:       {self.base_url}",
             f"Blocked:        {self.blocked}",

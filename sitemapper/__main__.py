@@ -27,7 +27,7 @@ def _build_parser() -> argparse.ArgumentParser:
     p.add_argument("--same-domain", default=True, action="store_true",
                    help="Restrict crawl to same host (default on).")
     p.add_argument("--no-same-domain", dest="same_domain", action="store_false",
-                   help="Allow crawling across sub-domains.")
+                   help="Also crawl pages of other hosts.")
     p.add_argument("--json", metavar="FILE",
                    help="Write JSON output to FILE.")
     p.add_argument("--dot", metavar="FILE",

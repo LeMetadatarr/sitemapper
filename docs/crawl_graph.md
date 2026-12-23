@@ -18,7 +18,7 @@ see: discovery.md
 | `respect_robots` | `True` | Apply `Disallow` and `Crawl-delay` |
 | `delay` | `None` | Seconds between pages, in place of `Crawl-delay` |
 
-The addresses of the sitemaps are start addresses, also when they are on another host. When they are `max_pages` or more, the crawl gets no linked page. Set `use_sitemap=False` to follow the links.
+The addresses of the sitemaps are start addresses. With `same_domain`, an address of another host is not crawled: it is an external node. So when the start address redirects to a new domain, the pages of its sitemaps count as external. When the start addresses to crawl are `max_pages` or more, the crawl gets no linked page. Set `use_sitemap=False` to follow the links.
 
 A request that fails gives status 0. Links to files such as images, `.css` or `.pdf` are left out.
 

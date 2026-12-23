@@ -15,6 +15,9 @@ Requests go through `CloudflareSession` of [unblock_requests](https://github.com
 | `SITEMAPPER_FLARESOLVERR_FALLBACK` | `1`: use the server only for a blocked request |
 | `SITEMAPPER_WAYBACK_FALLBACK` | `1`: use the Internet Archive when the live request fails |
 | `SITEMAPPER_TRANSPORT` | `requests`, `curl_cffi`, `wayback` or `flaresolverr` |
+| `SITEMAPPER_PROXY_ON_429` | `1`: send a request that got a 429 again through rotating free proxies |
+
+`SITEMAPPER_PROXY_ON_429` needs `anon_requests`, from the extra `anon`. sitemapper does not import it: `unblock_requests` does. A request with a credential does not go through the proxies.
 
 ```py
 from sitemapper import Sitemapper, make_session

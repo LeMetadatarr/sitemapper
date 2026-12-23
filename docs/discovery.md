@@ -33,7 +33,7 @@ see: quickstart.md
 ## What to check
 
 - `blocked` is `True` only for a `robots.txt` with status 200 that holds the text of a block page. A status 403 gives `blocked=False` and empty rules, and empty rules allow all.
-- A sitemap that failed stays in `sitemaps` with `error` set. The count "Sitemaps found" of `summary()` includes it, so test `url_count`.
+- A sitemap that failed stays in `sitemaps` with `error` set. The count "Sitemaps found" of `summary()` does not include it.
 
 ---
 [← Prev](quickstart.md) · [Home](index.md) · [Next →](crawl_graph.md)
