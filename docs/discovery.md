@@ -32,7 +32,7 @@ see: quickstart.md
 
 ## What to check
 
-- `blocked` is `True` only for a `robots.txt` with status 200 that holds the text of a block page. A status 403 gives `blocked=False` and empty rules, and empty rules allow all.
+- `blocked` is `True` for a `robots.txt` with status 200 that holds the text of a block page, and when the session raises its `bot challenge served` error for it. A status 403 without such a page gives `blocked=False` and empty rules, and empty rules allow all.
 - A sitemap that failed stays in `sitemaps` with `error` set. The count "Sitemaps found" of `summary()` does not include it.
 
 ---

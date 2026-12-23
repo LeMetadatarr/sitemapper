@@ -128,6 +128,8 @@ def discover(
             if _is_challenge(robots_text) or _is_soft_block(robots_text):
                 blocked = True
                 robots_text = ""
+    except RuntimeError as exc:  # the session raises for a challenge page
+        blocked = "challenge served" in str(exc)
     except Exception:
         pass
     robots = parse_robots(robots_text, base_url=robots_url)
