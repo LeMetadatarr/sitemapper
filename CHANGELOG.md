@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.1.9a1](https://github.com/LeMetadatarr/sitemapper/tree/0.1.9a1) (2026-12-23)
+
+[Full Changelog](https://github.com/LeMetadatarr/sitemapper/compare/0.1.8a1...0.1.9a1)
+
+**Merged pull requests:**
+
+- fix: cut the checked part of a robots.txt before its comments are removed [\#31](https://github.com/LeMetadatarr/sitemapper/pull/31) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.1.8a1](https://github.com/LeMetadatarr/sitemapper/tree/0.1.8a1) (2026-12-23)
 
 [Full Changelog](https://github.com/LeMetadatarr/sitemapper/compare/0.1.7a1...0.1.8a1)
