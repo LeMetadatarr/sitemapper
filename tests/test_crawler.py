@@ -134,3 +134,40 @@ def test_graph_title_captured():
     session = _make_session(pages)
     graph = crawl("https://example.com/", session, max_pages=1, max_depth=0)
     assert graph.nodes["https://example.com/"].title == "My Site"
+
+
+def _session_that_keeps(pages: dict):
+    session = _make_session(pages)
+    session.got, real = [], session.get
+
+    def get(url, **kwargs):
+        session.got.append(url)
+        return real(url, **kwargs)
+
+    session.get = get
+    return session
+
+
+HOME = {"https://example.com/": '<a href="/about">About</a>'}
+FOREIGN = [f"https://other.org/{n}" for n in range(3)]
+
+
+def test_a_seed_of_another_host_is_not_a_page_of_the_site():
+    session = _session_that_keeps(HOME)
+    graph = crawl("https://example.com/", session, max_pages=3,
+                  seed_urls=FOREIGN + ["https://www.example.com/seed"])
+    assert session.got == ["https://example.com/", "https://www.example.com/seed", "https://example.com/about"]
+    assert set(FOREIGN) <= graph.external and not set(FOREIGN) & graph.internal
+
+
+def test_without_same_domain_each_seed_is_crawled():
+    session = _session_that_keeps(HOME)
+    graph = crawl("https://example.com/", session, max_pages=10, seed_urls=FOREIGN, same_domain=False)
+    assert set(FOREIGN) <= set(session.got) and set(FOREIGN) <= graph.internal
+
+
+def test_the_help_of_no_same_domain_says_other_hosts():
+    from sitemapper.__main__ import _build_parser
+
+    text = " ".join(_build_parser().format_help().split())
+    assert "Also crawl pages of other hosts" in text and "sub-domains" not in text

@@ -233,3 +233,8 @@ def test_discover_blocked_page_yields_no_sitemap_directives():
     assert result.blocked is True
     assert result.robots.sitemaps == []
     assert result.robots.raw_text == ""
+
+
+def test_a_sitemap_that_failed_is_not_counted():
+    info = discover("https://example.com", _make_mock_session({}))
+    assert "Sitemaps found: 0" in info.summary()
