@@ -16,6 +16,8 @@ from dataclasses import dataclass, field
 from typing import List, Optional, Sequence, TYPE_CHECKING
 from xml.etree import ElementTree as ET
 
+from sitemapper.transport import file_of_reply
+
 if TYPE_CHECKING:
     from unblock_requests import CloudflareSession
 
@@ -71,7 +73,7 @@ class Sitemap:
 def _fetch_bytes(url: str, session: "CloudflareSession", timeout: float) -> bytes:
     r = session.get(url, timeout=timeout)
     r.raise_for_status()
-    return r.content
+    return file_of_reply(r.content)
 
 
 def _decompress(data: bytes, url: str) -> bytes:
