@@ -1,55 +1,39 @@
 # Discovery
+<!-- agent-hint
+covers: SiteDiscovery, Robots, Sitemap, limits
+source: sitemapper/discovery.py, sitemapper/robots.py, sitemapper/sitemap.py
+generated: no
+verify: python ../.github/scripts/check_examples.py
+see: quickstart.md
+-->
 
-`discover(base_url, *, timeout=30.0) -> SiteDiscovery` is the passive
-entry point. It fetches:
+`discover` gets `robots.txt`, then each sitemap that it names and `/sitemap.xml`. A sitemap index adds its children to the list. Files with gzip are unpacked.
 
-1. `robots.txt`. This extracts `Sitemap:` directives, `Crawl-delay`, and
-   `Disallow`/`Allow` rules.
-2. All sitemap documents referenced in `robots.txt`, plus the conventional
-   `/sitemap.xml`. Sitemap index documents recurse one level deep.
-   Gzip-compressed sitemaps (`.gz`) are decompressed automatically.
+## `SiteDiscovery`
 
-No HTML pages are fetched.
+`base_url`, `blocked`, `robots`, `sitemaps`, `urls` (each address one time), `url_count`, `summary()`, `to_dict()`. `to_dict` holds the first 20 addresses.
 
-## SiteDiscovery
+## `Robots`
 
-```python
-info.base_url       # str
-info.robots         # Robots
-info.sitemaps       # list[Sitemap]
-info.urls           # list[SitemapUrl]  (deduplicated)
-info.url_count      # int
-info.summary()      # human-readable str
-info.to_dict()      # JSON-serialisable dict
-```
+`sitemaps`, `crawl_delay` (the first one in the file), `groups`, `raw_text`, `is_allowed(url, user_agent="*")`.
 
-## Robots
+## `Sitemap` and `SitemapUrl`
 
-```python
-info.robots.sitemaps        # list[str]: Sitemap: directive URLs
-info.robots.crawl_delay     # float | None
-info.robots.is_allowed(url) # bool: delegates to urllib.robotparser
-info.robots.groups          # list[RobotsGroup]
-```
+`Sitemap`: `url`, `urls`, `child_sitemaps`, `is_index`, `error`. `SitemapUrl`: `loc`, `lastmod`, `changefreq`, `priority`.
 
-## Sitemap / SitemapUrl
+## Limits
 
-```python
-sm.url           # str
-sm.is_index      # bool
-sm.urls          # list[SitemapUrl]
-sm.child_sitemaps  # list[str]  (for sitemapindex)
+| Setting of `Sitemapper` | Default |
+| :--- | :--- |
+| `max_sitemaps` | 50 |
+| `max_urls` | 50,000 |
 
-u.loc            # str
-u.lastmod        # str | None
-u.changefreq     # str | None
-u.priority       # float | None
-```
+`fetch_sitemaps` alone has a default of 10,000 addresses.
 
-## Caps
+## What to check
 
-Pass `max_sitemaps=` and `max_urls=` to `Sitemapper()` or `discover()` to
-limit runaway growth on very large sites.
+- `blocked` is `True` only for a `robots.txt` with status 200 that holds the text of a block page. A status 403 gives `blocked=False` and empty rules, and empty rules allow all.
+- A sitemap that failed stays in `sitemaps` with `error` set. The count "Sitemaps found" of `summary()` includes it, so test `url_count`.
 
 ---
-[← Quickstart](quickstart.md) · [Home](../README.md) · [Crawl & Link Graph →](crawl_graph.md)
+[← Prev](quickstart.md) · [Home](index.md) · [Next →](crawl_graph.md)

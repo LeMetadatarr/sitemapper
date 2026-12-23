@@ -1,12 +1,17 @@
 # sitemapper
+<!-- agent-hint
+covers: what the package does, install, one example, links
+source: sitemapper/__init__.py, sitemapper/sitemapper.py, pyproject.toml
+generated: no
+verify: python ../.github/scripts/check_examples.py
+see: docs/index.md
+-->
 
-Site-recon tooling for scraper development. Given a base URL, sitemapper finds
-the site structure (robots.txt and sitemaps). It can also crawl internal
-pages and map internal and outgoing links into a graph.
+sitemapper shows the structure of a site before you write a scraper for it. It reads `robots.txt` and the sitemaps, and it can crawl the pages into a graph of links.
 
-## Quickstart
+## Install
 
-Install from a clone. Do not install `sitemapper` from PyPI: that is another project.
+Python 3.11 or later. Install from a clone. Do not install `sitemapper` from PyPI: that is another project.
 
 ```bash
 git clone https://github.com/LeMetadatarr/sitemapper
@@ -14,97 +19,74 @@ cd sitemapper
 uv venv
 source .venv/bin/activate
 uv pip install --prerelease=allow .
-uv pip install --prerelease=allow ".[stealth]"   # recommended: adds curl_cffi TLS impersonation
 ```
 
-```python
-from sitemapper import discover, crawl
+The extra `stealth` adds `curl_cffi`, for the TLS fingerprint of a browser.
 
-# Passive: no HTML crawled. Fetches robots.txt and all sitemaps.
-info = discover("https://www.python.org")
-print(info.summary())
-# Base URL:         https://www.python.org
-# Sitemaps found:   1
-# URLs in sitemaps: 342
-# Crawl-delay:      None
+## Use
 
-# Active: bounded BFS that builds a link graph.
-graph = crawl("https://www.python.org", max_pages=50, max_depth=2)
-print(graph.summary())
-# Pages crawled (internal): 50
-# External URLs seen: 87
-# Top external domains: docs.python.org (23), ...
-```
-
-## Entry points
-
-| Function / class    | Description |
-|---------------------|-------------|
-| `discover(url)`     | Passive discovery: robots.txt and sitemaps, returns a `SiteDiscovery`. |
-| `crawl(url)`        | Bounded BFS crawl, returns a `LinkGraph`. |
-| `Sitemapper`        | Stateful class. Holds config and transport, and caches discovery results. |
-
-## Transport
-
-All HTTP traffic goes through
-[`unblock_requests.CloudflareSession`](https://github.com/LeMetadatarr/unblock_requests)
-(env prefix `SITEMAPPER`). This lets recon work on Cloudflare-fronted sites.
+These commands send requests to the site that you name.
 
 ```bash
-export SITEMAPPER_FLARESOLVERR_URL=http://localhost:8191   # point at a running FlareSolverr
-export SITEMAPPER_FLARESOLVERR_FALLBACK=1                  # escalate blocked GETs to solver
-export SITEMAPPER_WAYBACK_FALLBACK=1                       # fall back to Wayback Machine
-```
-
-Or configure it in code:
-
-```python
-from sitemapper import Sitemapper
-sm = Sitemapper(flaresolverr_url="http://localhost:8191", wayback_fallback=True)
-info = sm.discover("https://www.progarchives.com")
-```
-
-## CLI
-
-```bash
-# Passive discovery (default)
 python -m sitemapper https://www.python.org
-
-# Active crawl with export
-python -m sitemapper https://www.python.org \
-    --crawl --max-pages 50 --json graph.json --dot graph.dot
-
-# Cloudflare-fronted site
-python -m sitemapper https://example.com --flaresolverr http://localhost:8191
+python -m sitemapper https://www.python.org --crawl --max-pages 20 --max-depth 1
 ```
 
-Full flag list: `python -m sitemapper --help`
+## Without the network
 
-## LinkGraph
-
-`crawl()` returns a `LinkGraph`. It has no third-party dependencies and stores
-its data as a plain dict adjacency:
+The parsers take a text and a session of your own. These files are made up.
 
 ```python
-graph.nodes           # dict[str, Node]: url, status, title, depth, ...
-graph.internal        # set[str]
-graph.external        # set[str]
-graph.domains()       # {host: count}  outgoing external links
-graph.to_json()
-graph.to_dot()        # Graphviz digraph (dot -Tsvg out.dot)
-graph.summary()
+from sitemapper import fetch_sitemaps, parse_robots
+
+ROBOTS = """User-agent: *
+Disallow: /private/
+Crawl-delay: 2
+Sitemap: https://site.test/sitemap.xml
+"""
+XML = b"<urlset><url><loc>https://site.test/a</loc></url></urlset>"
+
+
+class Reply:
+    content = XML
+
+    def raise_for_status(self):
+        pass
+
+
+class MadeUp:
+    def get(self, url, **kwargs):
+        return Reply()
+
+
+robots = parse_robots(ROBOTS)
+print(robots.crawl_delay, robots.is_allowed("https://site.test/private/x"))
+for sitemap in fetch_sitemaps(robots.sitemaps, MadeUp()):
+    print([u.loc for u in sitemap.urls])
 ```
 
-## Related projects
+```text
+2.0 False
+['https://site.test/a']
+```
 
-- [`unblock_requests`](https://github.com/LeMetadatarr/unblock_requests) supplies the transport layer that handles Cloudflare-fronted sites.
-- [`anon_requests`](https://github.com/LeMetadatarr/anon_requests) adds IP rotation, used by the optional `sitemapper[anon]` extra.
+## Documentation
 
-## Docs
+| Page | Content |
+| :--- | :--- |
+| [Index](docs/index.md) | The reading order |
+| [Quickstart](docs/quickstart.md) | First calls |
+| [Discovery](docs/discovery.md) | `robots.txt` and sitemaps |
+| [Crawl](docs/crawl_graph.md) | Crawler and link graph |
+| [Transport](docs/transport.md) | Variables and arguments |
+| [Command line](docs/cli.md) | Flags |
 
-- [docs/quickstart.md](docs/quickstart.md)
-- [docs/discovery.md](docs/discovery.md)
-- [docs/crawl_graph.md](docs/crawl_graph.md)
-- [docs/transport.md](docs/transport.md)
-- [docs/cli.md](docs/cli.md)
-- [docs/site-survey.md](docs/site-survey.md)
+[`examples/`](examples/) has numbered scripts.
+
+## Terms
+
+You are responsible for the terms of each site that you read.
+
+## Licence
+
+Apache-2.0.
