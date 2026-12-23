@@ -1,60 +1,68 @@
-# Crawl & Link Graph
+# Crawl and link graph
+<!-- agent-hint
+covers: crawler options, LinkGraph, Node
+source: sitemapper/crawler.py, sitemapper/graph.py
+generated: no
+verify: python ../.github/scripts/check_examples.py
+see: discovery.md
+-->
 
-`crawl(base_url, *, max_pages=200, max_depth=3, ...) -> LinkGraph` runs a
-bounded BFS starting from *base_url*. It extracts `<a href>` links from each
-internal HTML page and builds a directed link graph.
+`crawl(base_url, ...)` runs discovery, then gets pages breadth first.
 
-## Parameters
+| Parameter | Default | Meaning |
+| :--- | :--- | :--- |
+| `max_pages` | 200 | Pages to get |
+| `max_depth` | 3 | Steps from a start address |
+| `same_domain` | `True` | Follow only the host of `base_url`, with or without `www.`. `False` follows all hosts, and counts each as internal |
+| `use_sitemap` | `True` | Start also from the addresses of the sitemaps |
+| `respect_robots` | `True` | Apply `Disallow` and `Crawl-delay` |
+| `delay` | `None` | Seconds between pages, in place of `Crawl-delay` |
 
-| Parameter       | Default | Description |
-|-----------------|---------|-------------|
-| `max_pages`     | 200     | Maximum internal pages fetched. |
-| `max_depth`     | 3       | Maximum BFS depth from the seed. |
-| `same_domain`   | True    | Restrict enqueuing to the same host (treats `www.` as equivalent). |
-| `use_sitemap`   | True    | Seed additional URLs from the site's sitemaps. |
-| `respect_robots`| True    | Follow `Disallow` rules from robots.txt. |
-| `delay`         | None    | Fixed inter-fetch delay (overrides `Crawl-delay` from robots.txt). |
-| `timeout`       | 30.0    | Per-request timeout in seconds. |
+The addresses of the sitemaps are start addresses, also when they are on another host. When they are `max_pages` or more, the crawl gets no linked page. Set `use_sitemap=False` to follow the links.
 
-## LinkGraph
+A request that fails gives status 0. Links to files such as images, `.css` or `.pdf` are left out.
 
-```python
-graph.nodes          # dict[str, Node]
-graph.adjacency      # dict[str, set[str]]
-graph.internal       # set[str]
-graph.external       # set[str]
-graph.edges()        # iterator[(src, dst)]
-graph.domains()      # dict[host, count]: outgoing external links
-graph.to_dict()
-graph.to_json(indent=2)
-graph.to_dot()       # Graphviz digraph string
-graph.summary()      # human-readable text
-```
+## A made-up site
 
-## Node
+`sitemapper.crawler.crawl` takes a session and runs no discovery.
 
 ```python
-node.url          # str
-node.internal     # bool
-node.depth        # int
-node.status       # int | None: HTTP status of the fetch
-node.content_type # str | None
-node.title        # str | None: <title> text
+from sitemapper.crawler import crawl
+
+PAGES = {
+    "https://site.test/": '<title>Home</title><a href="/a">a</a><a href="https://other.test/">o</a>',
+    "https://site.test/a": "<title>A</title>",
+}
+
+
+class Reply:
+    status_code = 200
+    headers = {"Content-Type": "text/html"}
+
+    def __init__(self, text):
+        self.text = text
+
+
+class MadeUp:
+    def get(self, url, **kwargs):
+        return Reply(PAGES[url])
+
+
+graph = crawl("https://site.test/", MadeUp())
+print(sorted(graph.internal))
+print(graph.domains())
 ```
 
-`out_degree` and `in_degree` appear in the `to_dict()` output.
-
-## Asset filtering
-
-Links to non-HTML resources (`.jpg`, `.css`, `.js`, `.pdf`, and similar) are
-recorded as edges but never enqueued for crawling.
-
-## Graphviz export
-
-```python
-dot_str = graph.to_dot()
-# render: dot -Tsvg out.dot -o out.svg
+```text
+['https://site.test/', 'https://site.test/a']
+{'other.test': 1}
 ```
+
+## `LinkGraph`
+
+`nodes`, `adjacency`, `internal`, `external`, `edges()`, `domains()`, `to_dict()`, `to_json(indent=2)`, `to_dot()`, `summary()`.
+
+A `Node` has `url`, `internal`, `depth`, `status`, `content_type` and `title`. `LinkGraph.to_dict()` adds `out_degree` and `in_degree` to each node. In `Node.to_dict()` both are always 0. Draw the DOT text with `dot -Tsvg graph.dot -o graph.svg`.
 
 ---
-[← Discovery](discovery.md) · [Home](../README.md) · [Transport →](transport.md)
+[← Prev](discovery.md) · [Home](index.md) · [Next →](transport.md)

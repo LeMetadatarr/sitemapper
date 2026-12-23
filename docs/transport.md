@@ -1,44 +1,30 @@
 # Transport
+<!-- agent-hint
+covers: environment variables and arguments
+source: sitemapper/transport.py, sitemapper/sitemapper.py
+generated: no
+verify: python ../.github/scripts/check_examples.py
+see: crawl_graph.md
+-->
 
-All HTTP traffic goes through `unblock_requests.CloudflareSession` (env
-prefix `SITEMAPPER`), so recon works on Cloudflare-fronted sites.
+Requests go through `CloudflareSession` of [unblock_requests](https://github.com/LeMetadatarr/unblock_requests).
 
-## Environment variables
+| Variable | Meaning |
+| :--- | :--- |
+| `SITEMAPPER_FLARESOLVERR_URL` | Server address. Alone, it sends all requests through the server |
+| `SITEMAPPER_FLARESOLVERR_FALLBACK` | `1`: use the server only for a blocked request |
+| `SITEMAPPER_WAYBACK_FALLBACK` | `1`: use the Internet Archive when the live request fails |
+| `SITEMAPPER_TRANSPORT` | `requests`, `curl_cffi`, `wayback` or `flaresolverr` |
 
-| Variable                           | Description |
-|------------------------------------|-------------|
-| `SITEMAPPER_FLARESOLVERR_URL`      | FlareSolverr base URL, e.g. `http://localhost:8191`. |
-| `SITEMAPPER_FLARESOLVERR_FALLBACK` | `1`: escalate blocked GETs to the solver, keeping curl_cffi as the fast path. |
-| `SITEMAPPER_WAYBACK_FALLBACK`      | `1`: fall back to the Wayback Machine on failure. |
-| `SITEMAPPER_TRANSPORT`             | Force a mode: `requests`, `curl_cffi`, `wayback`, or `flaresolverr`. |
+```py
+from sitemapper import Sitemapper, make_session
 
-## Programmatic configuration
-
-```python
-from sitemapper import Sitemapper
-
-sm = Sitemapper(
-    flaresolverr_url="http://localhost:8191",
-    flaresolverr_fallback=True,
-    wayback_fallback=True,
-    timeout=60.0,
-)
-```
-
-Or set the solver URL only for the CLI:
-
-```bash
-python -m sitemapper https://example.com --flaresolverr http://localhost:8191
-```
-
-## Low-level access
-
-```python
-from sitemapper.transport import make_session
+sitemapper = Sitemapper(flaresolverr_url="http://localhost:8191", flaresolverr_fallback=True,
+                        wayback_fallback=True, timeout=60.0)
 session = make_session(flaresolverr_url="http://localhost:8191")
-# session is a CloudflareSession: use it like requests.Session
-resp = session.get("https://example.com", timeout=30)
 ```
+
+`timeout` is the wait for each request, 30 seconds by default. Give it to `Sitemapper(...)`, or to the functions `discover(url, timeout=60.0)` and `crawl(url, timeout=60.0)`. The two methods of a `Sitemapper` do not take it.
 
 ---
-[← Crawl & Link Graph](crawl_graph.md) · [Home](../README.md) · [CLI →](cli.md)
+[← Prev](crawl_graph.md) · [Home](index.md) · [Next →](cli.md)
